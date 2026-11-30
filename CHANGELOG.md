@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.7.2 - 2026-11-30
+
+- Show only the remaining total quota in the menu bar, as a percentage.
+- Verify that saved daily usage is counted across restarts when the reset
+  timestamp differs by one second between samples.
+
 ## 1.7.1 - 2026-07-23
 
 - Keep daily usage stable when Codex adjusts a rate-limit reset timestamp by a

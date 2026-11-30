@@ -554,7 +554,7 @@ private final class CodexAppServerClient {
                     "clientInfo": [
                         "name": "codex-usage-app",
                         "title": "Codex Usage App",
-                        "version": "1.7.1"
+                        "version": "1.7.2"
                     ]
                 ]
             ) { result in
