@@ -223,21 +223,9 @@ private struct UsageSnapshot {
     let planType: String?
     let updatedAt: Date
 
-    func statusTitle(dailyUsage: DailyUsageState) -> String {
-        var components: [String] = []
-        if let fiveHour {
-            components.append("5h \(fiveHour.remainingPercent)%")
-        }
-        if let weekly {
-            components.append("T \(weekly.remainingPercent)%")
-        }
-        switch dailyUsage {
-        case .unavailable:
-            break
-        case .usage(let percent):
-            components.append("D \(percent)%")
-        }
-        return components.isEmpty ? "Codex —" : components.joined(separator: "  ")
+    var statusTitle: String {
+        guard let weekly else { return "Codex —" }
+        return "\(weekly.remainingPercent)%"
     }
 
     init(result: [String: Any]) throws {
@@ -763,7 +751,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItem.button?.title = "Codex —"
             return
         }
-        statusItem.button?.title = snapshot.statusTitle(dailyUsage: dailyUsage)
+        statusItem.button?.title = snapshot.statusTitle
     }
 
     private func rebuildMenu() {
@@ -1038,12 +1026,8 @@ private enum CodexUsageMenuBarApp {
                 case .success(let snapshot):
                     let fiveHour = snapshot.fiveHour?.remainingPercent.description ?? "—"
                     let weekly = snapshot.weekly?.remainingPercent.description ?? "—"
-                    let dailyState: DailyUsageState = snapshot.weekly == nil
-                        ? .unavailable
-                        : .usage(0)
-                    let status = snapshot.statusTitle(dailyUsage: dailyState)
                     print(
-                        "OK status=\(status) "
+                        "OK status=\(snapshot.statusTitle) "
                             + "5h_remaining=\(fiveHour)% weekly_remaining=\(weekly)%"
                     )
                     exitCode = 0
@@ -1080,16 +1064,32 @@ private enum CodexUsageMenuBarApp {
                         ]
                     ]
                 ])
+                let fiveHourOnly = try UsageSnapshot(result: [
+                    "rateLimits": [
+                        "primary": [
+                            "usedPercent": 5,
+                            "windowDurationMins": 300
+                        ],
+                        "secondary": NSNull()
+                    ]
+                ])
+                let exhaustedTotal = try UsageSnapshot(result: [
+                    "rateLimits": [
+                        "primary": [
+                            "usedPercent": 100,
+                            "windowDurationMins": 10_080
+                        ]
+                    ]
+                ])
                 guard weeklyOnly.fiveHour == nil,
                       weeklyOnly.weekly?.remainingPercent == 68,
-                      weeklyOnly.statusTitle(dailyUsage: .usage(0)) == "T 68%  D 0%",
-                      weeklyOnly.statusTitle(dailyUsage: .usage(7)) == "T 68%  D 7%",
-                      weeklyOnly.statusTitle(dailyUsage: .usage(4)) == "T 68%  D 4%",
+                      weeklyOnly.statusTitle == "68%",
                       bothWindows.fiveHour?.remainingPercent == 95,
                       bothWindows.weekly?.remainingPercent == 69,
-                      bothWindows.statusTitle(dailyUsage: .usage(7))
-                        == "5h 95%  T 69%  D 7%",
-                      weeklyOnly.statusTitle(dailyUsage: .unavailable) == "T 68%" else {
+                      bothWindows.statusTitle == "69%",
+                      fiveHourOnly.fiveHour?.remainingPercent == 95,
+                      fiveHourOnly.statusTitle == "Codex —",
+                      exhaustedTotal.statusTitle == "0%" else {
                     throw AppError.invalidResponse
                 }
                 print("OK rate-limit-window-classification")
@@ -1421,7 +1421,7 @@ private enum CodexUsageMenuBarApp {
                 calendar: utcCalendar
             )
             _ = persistedTracker.record(
-                weeklyWindow(usedPercent: 30, resetsAt: dailyReset),
+                weeklyWindow(usedPercent: 30, resetsAt: dailyReset + 1),
                 at: midnight.addingTimeInterval(60),
                 calendar: utcCalendar
             )
@@ -1440,7 +1440,7 @@ private enum CodexUsageMenuBarApp {
             )
             let reloadedPartialTracker = UsageTracker(defaults: defaults)
             let partialLaterResult = reloadedPartialTracker.record(
-                weeklyWindow(usedPercent: 43, resetsAt: dailyReset),
+                weeklyWindow(usedPercent: 43, resetsAt: dailyReset + 1),
                 at: midnight.addingTimeInterval(46_800),
                 calendar: utcCalendar
             )

@@ -4,9 +4,8 @@
   <img src="Resources/AppIcon.svg" width="128" alt="Codex Usage App icon">
 </p>
 
-An unofficial, open-source macOS menu bar utility that shows the remaining
-total Codex limit plus consumption observed today. It also shows the 5-hour
-limit when Codex returns one.
+An unofficial, open-source macOS menu bar utility that shows how much of your
+total Codex limit remains.
 
 [日本語 README](README.ja.md)
 
@@ -20,9 +19,9 @@ limit when Codex returns one.
 
 ## What it does
 
-- Shows the remaining total limit (`T`) and consumption today (`D`) in the
-  menu bar.
-- Shows the remaining 5-hour limit (`5h`) only when it is available.
+- Shows the remaining total limit as a percentage in the menu bar.
+- Shows today's consumption and the 5-hour limit, when available, in the
+  details menu.
 - Displays used percentage, reset time, plan, and last update time.
 - Refreshes automatically every two minutes.
 - Supports launching at login through macOS `SMAppService`.
@@ -37,14 +36,11 @@ limit when Codex returns one.
   <img src="docs/images/usage-details.png" width="255" alt="Codex Usage App usage details menu">
 </p>
 
-- `T 82%` means 82% of the total limit remains.
-- `D 6%` means 6% of the total limit has been observed as used today.
-- Without a reliable midnight baseline, daily tracking starts at `D 0%` and
-  shows the usage observed after the app starts.
-- The normal title is `T 82%  D 6%`. When a 5-hour window is available, it
-  looks like `5h 70%  T 82%  D 6%`.
-- Click the status item to see used percentages, reset times, your plan, and
-  the last update time.
+- `82%` in the menu bar means 82% of the total limit remains.
+- Click the percentage to see today's usage, the 5-hour limit when available,
+  reset times, your plan, and the last update time.
+- Daily usage uses your Mac's local time. Without a reliable midnight
+  baseline, the app shows only the usage it could observe.
 
 ## Requirements
 
